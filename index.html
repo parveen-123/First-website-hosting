@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Party Greeting</title>
+    <!-- Use a modern Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Confetti Library for the 'party slashes' effect -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --bg-gradient-1: #0f172a;
+            --bg-gradient-2: #1e1b4b;
+            --accent-1: #a855f7;
+            --accent-2: #ec4899;
+            --accent-3: #38bdf8;
+            --accent-4: #818cf8;
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-1), var(--bg-gradient-2));
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 28px;
+            padding: 3rem;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            width: 100%;
+            max-width: 420px;
+            transform: translateY(0);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .container:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--accent-1), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 2rem;
+            line-height: 1.2;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 1.2rem 1.5rem;
+            font-size: 1.1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            color: white;
+            font-family: 'Outfit', sans-serif;
+            box-sizing: border-box;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        input:focus {
+            border-color: var(--accent-1);
+            background: rgba(0, 0, 0, 0.4);
+            box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.15);
+        }
+
+        button {
+            width: 100%;
+            padding: 1.2rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            color: white;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 20px -5px rgba(236, 72, 153, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transform: translateX(-100%);
+            transition: 0.5s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 15px 25px -5px rgba(236, 72, 153, 0.5);
+        }
+
+        button:hover::after {
+            transform: translateX(100%);
+        }
+
+        button:active {
+            transform: translateY(2px) scale(0.98);
+        }
+
+        #greeting-view {
+            display: none;
+            animation: bounceIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .greeting-text {
+            font-size: 3.8rem;
+            font-weight: 800;
+            margin: 0;
+            background: linear-gradient(to right, var(--accent-3), var(--accent-4));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 10px 30px rgba(56, 189, 248, 0.3);
+            word-break: break-word;
+        }
+
+        .back-btn {
+            margin-top: 2.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            box-shadow: none;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.8) translateY(30px);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.05) translateY(-10px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* Animated background elements */
+        .bg-shapes {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .shape {
+            position: absolute;
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.05), rgba(236, 72, 153, 0.05));
+            border-radius: 50%;
+            filter: blur(20px);
+            animation: float 25s infinite alternate ease-in-out;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) rotate(0deg) scale(1);
+            }
+
+            50% {
+                transform: translate(100px, -100px) rotate(180deg) scale(1.2);
+            }
+
+            100% {
+                transform: translate(-50px, -200px) rotate(360deg) scale(0.8);
+            }
+        }
+
+        /* Shake animation for validation */
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20%,
+            60% {
+                transform: translateX(-10px);
+            }
+
+            40%,
+            80% {
+                transform: translateX(10px);
+            }
+        }
+
+        .shake-active {
+            animation: shake 0.4s;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-shapes" id="bgShapes"></div>
+
+    <div class="container" id="input-view">
+        <h1>Welcome</h1>
+        <div class="input-group">
+            <input type="text" id="nameInput" placeholder="Enter your name to start" autocomplete="off">
+        </div>
+        <button onclick="submitName()">Let's Party! ✨</button>
+    </div>
+
+    <div class="container" id="greeting-view">
+        <h1 class="greeting-text" id="greetingText">Hello, <br><span id="nameDisplay"></span>!</h1>
+        <button class="back-btn" onclick="resetView()">Start Over ↺</button>
+    </div>
+
+    <script>
+        // Generate floating background shapes
+        const shapesContainer = document.getElementById('bgShapes');
+        for (let i = 0; i < 8; i++) {
+            const shape = document.createElement('div');
+            shape.classList.add('shape');
+            const size = Math.random() * 400 + 100;
+            shape.style.width = `${size}px`;
+            shape.style.height = `${size}px`;
+            shape.style.left = `${Math.random() * 100}vw`;
+            shape.style.top = `${Math.random() * 100}vh`;
+            shape.style.animationDuration = `${Math.random() * 20 + 15}s`;
+            shape.style.animationDelay = `-${Math.random() * 20}s`; // Negative delay starts them immediately at different points
+            shapesContainer.appendChild(shape);
+        }
+
+        function submitName() {
+            const nameInput = document.getElementById('nameInput');
+            const name = nameInput.value.trim();
+            const inputContainer = document.getElementById('input-view');
+
+            if (!name) {
+                nameInput.focus();
+                // Trigger shake animation
+                inputContainer.classList.remove('shake-active');
+                void inputContainer.offsetWidth; // Force reflow
+                inputContainer.classList.add('shake-active');
+
+                // Add red border briefly
+                nameInput.style.borderColor = '#ef4444';
+                setTimeout(() => nameInput.style.borderColor = '', 400);
+                return;
+            }
+
+            // Update UI
+            document.getElementById('nameDisplay').textContent = name;
+            inputContainer.style.display = 'none';
+            document.getElementById('greeting-view').style.display = 'block';
+
+            // Fire confetti!
+            fireConfetti();
+        }
+
+        function resetView() {
+            document.getElementById('nameInput').value = '';
+            document.getElementById('input-view').style.display = 'block';
+            document.getElementById('greeting-view').style.display = 'none';
+        }
+
+        function fireConfetti() {
+            var duration = 4 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 45, spread: 360, ticks: 100, zIndex: 100 };
+
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            var interval = setInterval(function () {
+                var timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                var particleCount = 60 * (timeLeft / duration);
+
+                // Fire from two sources (left and right)
+                confetti(Object.assign({}, defaults, {
+                    particleCount,
+                    origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
+                    colors: ['#a855f7', '#ec4899', '#38bdf8', '#818cf8', '#ffffff']
+                }));
+                confetti(Object.assign({}, defaults, {
+                    particleCount,
+                    origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
+                    colors: ['#a855f7', '#ec4899', '#38bdf8', '#818cf8', '#ffffff']
+                }));
+            }, 250);
+
+            // Add a big blast from the bottom center immediately
+            confetti({
+                particleCount: 150,
+                spread: 100,
+                origin: { y: 0.9 },
+                colors: ['#a855f7', '#ec4899', '#38bdf8', '#818cf8', '#ffffff'],
+                zIndex: 100
+            });
+        }
+
+        // Allow pressing Enter to submit
+        document.getElementById('nameInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                submitName();
+            }
+        });
+
+        // Focus input on load
+        window.addEventListener('load', () => {
+            document.getElementById('nameInput').focus();
+        });
+    </script>
+</body>
+
+</html>
